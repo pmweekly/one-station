@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ─── Design System: Figma-style ────────────────────────────────────────── */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Colors — strictly black/white interface chrome */
+  --color-bg: #ffffff;
+  --color-fg: #000000;
+  --color-glass-dark: rgba(0, 0, 0, 0.08);
+  --color-glass-light: rgba(255, 255, 255, 0.16);
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Border radius scale */
+  --radius-subtle: 6px;
+  --radius-comfortable: 8px;
+  --radius-pill: 50px;
+
+  /* Spacing base: 8px */
+  --spacing-base: 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-feature-settings: "kern" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #ffffff;
+  color: #000000;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background: #ffffff;
+  color: #000000;
+  letter-spacing: -0.014em;
+  margin: 0;
 }
+
+/* Global focus ring — dashed, echoing Figma editor selection handles */
+:focus-visible {
+  outline: 2px dashed #000000;
+  outline-offset: 2px;
+}
+
+/* Pill button base */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 50px;
+  padding: 8px 18px 10px;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: -0.014em;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s, background 0.15s;
+  text-decoration: none;
+}
+
+.btn-black {
+  background: #000000;
+  color: #ffffff;
+}
+.btn-black:hover { opacity: 0.85; }
+
+.btn-white {
+  background: #ffffff;
+  color: #000000;
+  border: 1.5px solid #000000;
+}
+.btn-white:hover { background: #f5f5f5; }
+
+/* Mono label utility */
+.mono-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.054em;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+

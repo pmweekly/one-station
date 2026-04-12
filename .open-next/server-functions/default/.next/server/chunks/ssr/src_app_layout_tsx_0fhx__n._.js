@@ -1,0 +1,3 @@
+module.exports=[27572,a=>{"use strict";var b=a.i(7997);let c={title:{default:"OneStation",template:"%s | OneStation"},description:"Play the best online games",metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL??"https://example.com")};a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"en",className:"h-full",children:(0,b.jsx)("body",{className:"min-h-full flex flex-col",children:a})})},"metadata",0,c])},50645,a=>{a.n(a.i(27572))}];
+
+//# sourceMappingURL=src_app_layout_tsx_0fhx__n._.js.map

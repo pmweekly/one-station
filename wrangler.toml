@@ -1,0 +1,45 @@
+name = "one-station"
+main = ".open-next/worker.js"
+compatibility_date = "2025-04-12"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[[services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "one-station"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "one-station-db"
+database_id = "0b8e8bba-5749-489f-8dcf-5c202849bb06"
+migrations_dir = "drizzle/migrations"
+
+# R2 bucket - enable R2 in Cloudflare dashboard first:
+# https://dash.cloudflare.com/?to=/:account/r2
+# [[r2_buckets]]
+# binding = "R2_MEDIA"
+# bucket_name = "one-station-media"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "c11ed8fa0368483ab8f9d458309a902a"
+
+[observability]
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = false
+
+[vars]
+NEXT_PUBLIC_SITE_URL = "https://one-station.ymmyxh.workers.dev"
+R2_PUBLIC_BASE_URL = "https://one-station.phper.fun"
+# Set R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY as secrets:
+# npx wrangler secret put R2_ACCESS_KEY_ID
+# npx wrangler secret put R2_SECRET_ACCESS_KEY
+# npx wrangler secret put R2_ACCOUNT_ID
+# npx wrangler secret put R2_BUCKET_NAME

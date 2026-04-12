@@ -1,0 +1,85 @@
+{
+  "nav": {
+    "home": "Home",
+    "games": "Games",
+    "categories": "Categories",
+    "articles": "Articles",
+    "search_placeholder": "Search games..."
+  },
+  "home": {
+    "hero_title": "Play Free Online Games",
+    "hero_subtitle": "No download, no install. Just play.",
+    "top_games": "Top Games",
+    "new_games": "New Games",
+    "all_categories": "All Categories",
+    "play_now": "Play Now",
+    "view_all": "View All"
+  },
+  "game": {
+    "play": "Play",
+    "fullscreen": "Fullscreen",
+    "report": "Report",
+    "loading": "Loading game...",
+    "click_to_play": "Click to Play",
+    "related": "You Might Also Like",
+    "comments": "Comments",
+    "leave_comment": "Leave a Comment",
+    "nickname": "Your Name",
+    "comment_placeholder": "What do you think about this game?",
+    "submit": "Submit",
+    "no_comments": "Be the first to comment!",
+    "feedback_title": "Report an Issue",
+    "feedback_broken": "Game is broken / won't load",
+    "feedback_slow": "Game loads too slowly",
+    "feedback_wrong_cover": "Wrong cover image",
+    "feedback_other": "Other issue",
+    "feedback_details": "Details (optional)",
+    "feedback_submit": "Submit Report"
+  },
+  "category": {
+    "games_count": "{count} games"
+  },
+  "search": {
+    "results_for": "Results for \"{query}\"",
+    "no_results": "No games found for \"{query}\"",
+    "try_different": "Try a different search term."
+  },
+  "articles": {
+    "title": "Articles",
+    "read_more": "Read More",
+    "published": "Published {date}"
+  },
+  "footer": {
+    "all_rights": "All rights reserved."
+  },
+  "admin": {
+    "dashboard": "Dashboard",
+    "games": "Games",
+    "categories": "Categories",
+    "collections": "Collections",
+    "articles": "Articles",
+    "layout": "Layout Builder",
+    "settings": "Site Settings",
+    "total_games": "Total Games",
+    "published_games": "Published Games",
+    "total_comments": "Total Comments",
+    "total_articles": "Total Articles",
+    "total_feedbacks": "Feedbacks",
+    "recent_comments": "Recent Comments",
+    "recent_feedbacks": "Recent Feedbacks",
+    "top_games": "Top Games",
+    "add_game": "Add Game",
+    "from_url": "From URL",
+    "from_file": "From File Upload",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "confirm_delete": "Are you sure you want to delete this? This action cannot be undone.",
+    "uploading": "Uploading...",
+    "upload_success": "Uploaded successfully",
+    "save_success": "Saved successfully"
+  }
+}
