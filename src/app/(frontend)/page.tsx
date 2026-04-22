@@ -1,13 +1,54 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { eq, desc, inArray } from "drizzle-orm";
+import { eq, desc, inArray, and, ne } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createDb } from "@/db";
-import { games, categories, siteSettings } from "@/db/schema";
+import { games, categories, collections, gameCategories, gameCollections, siteSettings } from "@/db/schema";
 import GameCard, { GameCardData } from "@/components/frontend/GameCard";
+import GameDetailView from "@/components/frontend/GameDetailView";
 import LayoutZone from "@/components/frontend/LayoutZone";
 
 export const dynamic = "force-dynamic";
+
+async function getHomepageGame(db: ReturnType<typeof createDb>, slug: string) {
+  const game = await db.query.games.findFirst({
+    where: and(eq(games.slug, slug), eq(games.status, "PUBLISHED")),
+  });
+  if (!game) return null;
+
+  const r2BaseUrl = process.env.R2_PUBLIC_URL ?? "";
+
+  const [gameCats, gameColls, relatedGames] = await Promise.all([
+    db
+      .select({ id: categories.id, name: categories.name, slug: categories.slug })
+      .from(gameCategories)
+      .innerJoin(categories, eq(gameCategories.categoryId, categories.id))
+      .where(eq(gameCategories.gameId, game.id)),
+
+    db
+      .select({ id: collections.id, name: collections.name, slug: collections.slug })
+      .from(gameCollections)
+      .innerJoin(collections, eq(gameCollections.collectionId, collections.id))
+      .where(eq(gameCollections.gameId, game.id)),
+
+    db
+      .select({
+        id: games.id,
+        title: games.title,
+        slug: games.slug,
+        coverImage: games.coverImage,
+        playCount: games.playCount,
+        rating: games.rating,
+        tags: games.tags,
+      })
+      .from(games)
+      .where(and(eq(games.status, "PUBLISHED"), ne(games.id, game.id)))
+      .orderBy(desc(games.playCount))
+      .limit(12),
+  ]);
+
+  return { game, gameCats, gameColls, relatedGames, r2BaseUrl };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -16,9 +57,25 @@ export async function generateMetadata(): Promise<Metadata> {
     const rows = await db
       .select()
       .from(siteSettings)
-      .where(inArray(siteSettings.key, ["site_name", "site_description"]));
+      .where(inArray(siteSettings.key, ["site_name", "site_description", "homepage_game_slug"]));
     const s: Record<string, string> = {};
     for (const r of rows) s[r.key] = r.value;
+
+    if (s.homepage_game_slug) {
+      const gameData = await getHomepageGame(db, s.homepage_game_slug);
+      if (gameData) {
+        const { game } = gameData;
+        return {
+          title: game.metaTitle ?? game.title,
+          description: game.metaDesc ?? game.description?.replace(/<[^>]*>/g, "").slice(0, 160),
+          openGraph: {
+            title: game.title,
+            images: game.coverImage ? [{ url: game.coverImage }] : [],
+          },
+        };
+      }
+    }
+
     return { title: s.site_name ?? "OneStation", description: s.site_description };
   } catch {
     return { title: "OneStation" };
@@ -28,6 +85,18 @@ export async function generateMetadata(): Promise<Metadata> {
 async function getHomeData() {
   const { env } = await getCloudflareContext({ async: true });
   const db = createDb(env.DB);
+
+  // Check if a homepage game is configured
+  const [homepageGameSetting] = await db
+    .select({ value: siteSettings.value })
+    .from(siteSettings)
+    .where(eq(siteSettings.key, "homepage_game_slug"))
+    .limit(1);
+
+  if (homepageGameSetting?.value) {
+    const homepageGame = await getHomepageGame(db, homepageGameSetting.value);
+    if (homepageGame) return { type: "game" as const, ...homepageGame };
+  }
 
   const [popularGames, newGames, allCategories] = await Promise.all([
     db
@@ -67,11 +136,27 @@ async function getHomeData() {
       .limit(10),
   ]);
 
-  return { popularGames, newGames, allCategories };
+  return { type: "home" as const, popularGames, newGames, allCategories };
 }
 
 export default async function HomePage() {
-  const { popularGames, newGames, allCategories } = await getHomeData();
+  const data = await getHomeData();
+
+  if (data.type === "game") {
+    const { game, gameCats, gameColls, relatedGames, r2BaseUrl } = data;
+    return (
+      <GameDetailView
+        game={game}
+        gameCats={gameCats}
+        gameColls={gameColls}
+        relatedGames={relatedGames}
+        r2BaseUrl={r2BaseUrl}
+        showBreadcrumb={false}
+      />
+    );
+  }
+
+  const { popularGames, newGames, allCategories } = data;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-12">

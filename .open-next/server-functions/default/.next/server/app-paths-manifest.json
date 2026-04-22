@@ -34,6 +34,7 @@
   "/api/admin/comments/route": "app/api/admin/comments/route.js",
   "/api/admin/dashboard/route": "app/api/admin/dashboard/route.js",
   "/api/admin/feedback/route": "app/api/admin/feedback/route.js",
+  "/api/admin/games/[id]/homepage/route": "app/api/admin/games/[id]/homepage/route.js",
   "/api/admin/games/[id]/route": "app/api/admin/games/[id]/route.js",
   "/api/admin/games/[id]/status/route": "app/api/admin/games/[id]/status/route.js",
   "/api/admin/games/batch-status/route": "app/api/admin/games/batch-status/route.js",

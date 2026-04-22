@@ -34,6 +34,7 @@
   "/api/admin/comments/route": "/api/admin/comments",
   "/api/admin/dashboard/route": "/api/admin/dashboard",
   "/api/admin/feedback/route": "/api/admin/feedback",
+  "/api/admin/games/[id]/homepage/route": "/api/admin/games/[id]/homepage",
   "/api/admin/games/[id]/route": "/api/admin/games/[id]",
   "/api/admin/games/[id]/status/route": "/api/admin/games/[id]/status",
   "/api/admin/games/batch-status/route": "/api/admin/games/batch-status",

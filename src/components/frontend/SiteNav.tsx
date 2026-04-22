@@ -11,10 +11,11 @@ interface Category {
 
 interface SiteNavProps {
   siteName: string;
+  siteLogo?: string;
   categories: Category[];
 }
 
-export default function SiteNav({ siteName, categories }: SiteNavProps) {
+export default function SiteNav({ siteName, siteLogo, categories }: SiteNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -25,7 +26,12 @@ export default function SiteNav({ siteName, categories }: SiteNavProps) {
           href="/"
           className="flex items-center gap-2 font-semibold text-sm tracking-tight shrink-0"
         >
-          <Gamepad2 size={20} strokeWidth={1.5} />
+          {siteLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={siteLogo} alt={siteName} className="h-7 w-auto object-contain" />
+          ) : (
+            <Gamepad2 size={20} strokeWidth={1.5} />
+          )}
           {siteName}
         </Link>
 

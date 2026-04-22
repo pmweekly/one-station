@@ -87,6 +87,14 @@
       "namedRegex": "^/api/admin/games/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/admin/games/[id]/homepage",
+      "regex": "^/api/admin/games/([^/]+?)/homepage(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/admin/games/(?<nxtPid>[^/]+?)/homepage(?:/)?$"
+    },
+    {
       "page": "/api/admin/games/[id]/status",
       "regex": "^/api/admin/games/([^/]+?)/status(?:/)?$",
       "routeKeys": {

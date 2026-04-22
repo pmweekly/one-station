@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { desc, eq, sql, and } from "drizzle-orm";
+import { desc, eq, sql, inArray } from "drizzle-orm";
 import { createDb } from "@/db";
 import {
   games,
@@ -80,7 +80,7 @@ export async function GET(_req: NextRequest) {
         ? await db
             .select({ id: games.id, title: games.title, slug: games.slug })
             .from(games)
-            .where(sql`id IN (${sql.join(commentGameIds.map(() => sql`?`), sql`, `)})`)
+            .where(inArray(games.id, commentGameIds))
         : [];
     const gameMap = Object.fromEntries(commentGames.map((g) => [g.id, g]));
 
@@ -91,26 +91,34 @@ export async function GET(_req: NextRequest) {
         ? await db
             .select({ id: games.id, title: games.title, slug: games.slug })
             .from(games)
-            .where(sql`id IN (${sql.join(feedbackGameIds.map(() => sql`?`), sql`, `)})`)
+            .where(inArray(games.id, feedbackGameIds))
         : [];
     const feedbackGameMap = Object.fromEntries(feedbackGames.map((g) => [g.id, g]));
 
+    const totalGames = totalGamesResult[0]?.count ?? 0;
+    const publishedGames = publishedGamesResult[0]?.count ?? 0;
+
     return ok({
-      stats: {
-        totalGames: totalGamesResult[0]?.count ?? 0,
-        publishedGames: publishedGamesResult[0]?.count ?? 0,
-        totalComments: totalCommentsResult[0]?.count ?? 0,
-        totalArticles: totalArticlesResult[0]?.count ?? 0,
-        totalFeedbacks: totalFeedbacksResult[0]?.count ?? 0,
-      },
+      totalGames,
+      publishedGames,
+      draftGames: totalGames - publishedGames,
+      totalCategories: 0,
+      totalCollections: 0,
+      totalComments: totalCommentsResult[0]?.count ?? 0,
+      totalArticles: totalArticlesResult[0]?.count ?? 0,
+      totalFeedbacks: totalFeedbacksResult[0]?.count ?? 0,
       recentComments: recentComments.map((c) => ({
-        ...c,
-        contentSnippet: c.content.slice(0, 80),
-        game: gameMap[c.gameId] ?? null,
+        id: c.id,
+        gameId: c.gameId,
+        nickname: c.nickname,
+        content: c.content,
+        createdAt: c.createdAt,
       })),
       recentFeedbacks: recentFeedbacks.map((f) => ({
-        ...f,
-        game: feedbackGameMap[f.gameId] ?? null,
+        id: f.id,
+        type: f.type,
+        content: f.content,
+        gameTitle: feedbackGameMap[f.gameId]?.title ?? null,
       })),
       topGames,
     });

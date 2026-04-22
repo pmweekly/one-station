@@ -1,5 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import Link from "next/link";
 import { createDb } from "@/db";
 import { siteSettings, categories } from "@/db/schema";
@@ -50,7 +50,7 @@ export default async function FrontendLayout({
       {/* Slot: head zone (ads/announcements) */}
       <LayoutZone zoneKey="head" className="w-full" />
 
-      <SiteNav siteName={siteName} categories={cats} />
+      <SiteNav siteName={siteName} siteLogo={settings.site_logo} categories={cats} />
 
       <main className="flex-1 w-full">{children}</main>
 

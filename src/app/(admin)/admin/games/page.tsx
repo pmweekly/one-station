@@ -2,7 +2,7 @@
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Plus, Search, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Eye, EyeOff, Home } from "lucide-react";
 import AdminTable from "@/components/admin/AdminTable";
 
 interface Game {
@@ -37,7 +37,18 @@ function AdminGamesContent() {
   const [status, setStatus] = useState(searchParams.get("status") ?? "");
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  const [homepageSlug, setHomepageSlug] = useState<string>("");
   const PAGE_SIZE = 20;
+
+  const fetchHomepageSlug = async () => {
+    try {
+      const res = await fetch("/api/admin/settings");
+      if (res.ok) {
+        const data = await res.json() as any;
+        setHomepageSlug(data.data?.homepage_game_slug ?? "");
+      }
+    } catch { /* ignore */ }
+  };
 
   const fetchGames = async (q: string, s: string, p: number) => {
     setLoading(true);
@@ -56,8 +67,14 @@ function AdminGamesContent() {
     }
   };
 
+  const handleHomepageToggle = async (id: number) => {
+    await fetch(`/api/admin/games/${id}/homepage`, { method: "PATCH" });
+    await fetchHomepageSlug();
+  };
+
   useEffect(() => {
     fetchGames(search, status, page);
+    fetchHomepageSlug();
   }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearch = (e: React.FormEvent) => {
@@ -162,6 +179,17 @@ function AdminGamesContent() {
               className: "w-28",
               render: (g) => (
                 <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => handleHomepageToggle(g.id)}
+                    className={`p-1.5 rounded ${
+                      homepageSlug === g.slug
+                        ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
+                        : "hover:bg-black/5 text-black/40"
+                    }`}
+                    title={homepageSlug === g.slug ? "Remove from homepage" : "Set as homepage"}
+                  >
+                    <Home size={14} />
+                  </button>
                   <button
                     onClick={() => handleStatusChange(g.id, g.status === "PUBLISHED" ? "UNPUBLISHED" : "PUBLISHED")}
                     className="p-1.5 rounded hover:bg-black/5"
