@@ -35,6 +35,7 @@ export const games = sqliteTable(
     rating: real("rating").notNull().default(0),
     ratingCount: integer("rating_count").notNull().default(0),
     tags: text("tags").default("[]"), // JSON array string
+    screenshots: text("screenshots").notNull().default("[]"), // JSON array of screenshot URLs
     metaTitle: text("meta_title"),
     metaDesc: text("meta_desc"),
     createdAt: integer("created_at", { mode: "timestamp" })
@@ -259,6 +260,31 @@ export const siteSettings = sqliteTable("site_settings", {
 });
 
 // ─────────────────────────────────────────────
+// Static Pages (About us, Privacy policy, etc.)
+// ─────────────────────────────────────────────
+
+export const pages = sqliteTable(
+  "pages",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    title: text("title").notNull(),
+    slug: text("slug").notNull().unique(),
+    content: text("content").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isPublished: integer("is_published", { mode: "boolean" }).notNull().default(true),
+    metaTitle: text("meta_title"),
+    metaDesc: text("meta_desc"),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    updatedAt: integer("updated_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (t) => [uniqueIndex("pages_slug_idx").on(t.slug)]
+);
+
+// ─────────────────────────────────────────────
 // TypeScript inference helpers
 // ─────────────────────────────────────────────
 
@@ -277,6 +303,8 @@ export type LayoutZone = typeof layoutZones.$inferSelect;
 export type LayoutBlock = typeof layoutBlocks.$inferSelect;
 export type NewLayoutBlock = typeof layoutBlocks.$inferInsert;
 export type SiteSetting = typeof siteSettings.$inferSelect;
+export type Page = typeof pages.$inferSelect;
+export type NewPage = typeof pages.$inferInsert;
 
 // ─────────────────────────────────────────────
 // Drizzle Relations (required for db.query relational API)

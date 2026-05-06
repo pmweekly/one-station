@@ -5,6 +5,7 @@ import GameCard from "./GameCard";
 import CommentsSection from "./CommentsSection";
 import { GameFeedbackButton } from "./GameFeedback";
 import type { GameCardData } from "./GameCard";
+import { RatingStats } from "./RatingStats";
 
 interface Category {
   id: number;
@@ -38,111 +39,112 @@ export default function GameDetailView({
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-5">
       {showBreadcrumb && (
-        <nav className="text-xs text-black/40 mb-3 flex flex-wrap gap-1.5 items-center">
-          <Link href="/" className="hover:text-black">Home</Link>
-          <span>/</span>
+        <nav className="text-xs mb-3 flex flex-wrap gap-1.5 items-center" style={{ color: 'var(--frontend-text-soft)' }}>
+          <Link href="/" className="transition-colors" style={{ color: 'var(--frontend-text-soft)' }}>Home</Link>
+          <span className="opacity-50">/</span>
           {gameCats[0] && (
             <>
-              <Link href={`/category/${gameCats[0].slug}`} className="hover:text-black">
+              <Link href={`/category/${gameCats[0].slug}`} className="transition-colors" style={{ color: 'var(--frontend-text-soft)' }}>
                 {gameCats[0].name}
               </Link>
-              <span>/</span>
+              <span className="opacity-50">/</span>
             </>
           )}
-          <span className="text-black/70 truncate max-w-[200px]">{game.title}</span>
+          <span className="truncate max-w-[200px]" style={{ color: 'var(--frontend-text-muted)' }}>{game.title}</span>
         </nav>
       )}
 
-      {/* Main layout: game takes flex-1, sidebar fixed on right */}
-      <div className="flex flex-col lg:flex-row gap-3 items-start">
+      {/* Game player — centered, max-width controlled inside GamePlayer */}
+      <GamePlayer
+        gameUrl={game.gameUrl}
+        title={game.title}
+        gameType={game.gameType}
+        entryFile={game.entryFile}
+        r2BaseUrl={r2BaseUrl}
+        slug={game.slug}
+        rating={game.rating}
+        screenshots={(() => { try { const v = JSON.parse(game.screenshots ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } })()}
+      />
 
-        {/* Left: game player + info */}
-        <div className="flex-1 min-w-0 space-y-4">
-          <GamePlayer
-            gameUrl={game.gameUrl}
-            title={game.title}
-            gameType={game.gameType}
-            entryFile={game.entryFile}
-            r2BaseUrl={r2BaseUrl}
-            slug={game.slug}
-            rating={game.rating}
-          />
-
-          {/* Mobile: horizontal scroll strip of related games */}
-          {relatedGames.length > 0 && (
-            <div className="flex lg:hidden gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-              {relatedGames.map((g) => (
-                <div key={g.id} className="w-[96px] flex-shrink-0">
-                  <GameCard game={g} />
-                </div>
-              ))}
+      {/* Mobile: horizontal scroll strip of related games */}
+      {relatedGames.length > 0 && (
+        <div className="flex lg:hidden gap-2 overflow-x-auto pb-1 mt-4 -mx-1 px-1">
+          {relatedGames.map((g) => (
+            <div key={g.id} className="w-[96px] flex-shrink-0">
+              <GameCard game={g} />
             </div>
-          )}
-
-          {/* Title + meta */}
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight">{game.title}</h1>
-            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-black/50">
-              <span>{(game.playCount ?? 0).toLocaleString()} plays</span>
-              {game.rating > 0 && <span>&#9733; {game.rating.toFixed(1)}</span>}
-              {gameCats.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/category/${cat.slug}`}
-                  className="px-2.5 py-0.5 rounded-full border border-black/15 hover:bg-black hover:text-white hover:border-black transition-colors text-xs"
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Description */}
-          {game.description && (
-            <div className="max-w-2xl">
-              <h2 className="text-base font-semibold mb-2">About {game.title}</h2>
-              <div
-                className="prose prose-sm max-w-none text-black/70"
-                dangerouslySetInnerHTML={{ __html: game.description }}
-              />
-            </div>
-          )}
-
-          {/* Collections */}
-          {gameColls.length > 0 && (
-            <div>
-              <h2 className="text-xs mono-label text-black/40 mb-2">Collections</h2>
-              <div className="flex flex-wrap gap-2">
-                {gameColls.map((col) => (
-                  <Link
-                    key={col.id}
-                    href={`/collection/${col.slug}`}
-                    className="px-3 py-1 rounded-full border border-black/15 text-sm hover:bg-black hover:text-white transition-colors"
-                  >
-                    {col.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <GameFeedbackButton slug={game.slug} />
-
-          <CommentsSection gameId={game.id} gameSlug={game.slug} />
+          ))}
         </div>
+      )}
 
-        {/* Right sidebar: related games (desktop only) */}
-        {relatedGames.length > 0 && (
-          <aside className="hidden lg:block w-52 xl:w-60 flex-shrink-0">
-            <h2 className="text-xs mono-label text-black/40 mb-2">More Games</h2>
-            <div className="grid grid-cols-2 gap-2">
-              {relatedGames.map((g) => (
-                <GameCard key={g.id} game={g} />
-              ))}
-            </div>
-          </aside>
-        )}
+      {/* Title + meta */}
+      <div className="mt-4 max-w-4xl mx-auto">
+        <h1 className="text-2xl font-bold" style={{ color: 'var(--frontend-title)' }}>{game.title}</h1>
+        <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm" style={{ color: 'var(--frontend-text-soft)' }}>
+          <span>{(game.playCount ?? 0).toLocaleString()} plays</span>
+          {game.rating > 0 && (
+            <span className="neon-badge">★ {game.rating.toFixed(1)}</span>
+          )}
+          {gameCats.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/category/${cat.slug}`}
+              className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-all"
+              style={{
+                border: '1px solid var(--frontend-accent-border)',
+                color: 'var(--frontend-accent-strong)',
+                backgroundColor: 'var(--frontend-accent-subtle)',
+              }}
+            >
+              {cat.name}
+            </Link>
+          ))}
+        </div>
       </div>
+
+      {/* ── Below-game two-column layout ── */}
+      {/* Wide: [description (left, flex-1)] [ratings+comments (right, ~400px)] */}
+      {/* Narrow: description → ratings → comments stacked */}
+      <div className="mt-6 max-w-6xl mx-auto grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
+
+        {/* LEFT: game description */}
+        {game.description && (
+          <section className="game-split-panel p-6 min-w-0">
+            <h2 className="text-lg font-bold mb-3" style={{ color: 'var(--frontend-title)' }}>
+              About {game.title}
+            </h2>
+            <div
+              className="game-description leading-relaxed text-sm"
+              style={{ color: 'var(--frontend-text-muted)' }}
+              dangerouslySetInnerHTML={{ __html: game.description }}
+            />
+          </section>
+        )}
+
+        {/* RIGHT: ratings + comments */}
+        <aside className="game-sidebar-panel p-4 xl:p-5 w-full space-y-5">
+          <RatingStats
+            gameSlug={game.slug}
+            initialRating={game.rating}
+            initialRatingCount={game.ratingCount}
+          />
+          <div className="pt-4 border-t" style={{ borderColor: 'var(--frontend-divider)' }}>
+            <CommentsSection gameId={game.id} />
+          </div>
+        </aside>
+      </div>
+
+      {/* Desktop sidebar: related games */}
+      {relatedGames.length > 0 && (
+        <div className="mt-8 max-w-4xl mx-auto">
+          <h2 className="section-header mb-3">More Games</h2>
+          <div className="hidden lg:grid grid-cols-4 xl:grid-cols-6 gap-3">
+            {relatedGames.map((g) => (
+              <GameCard key={g.id} game={g} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

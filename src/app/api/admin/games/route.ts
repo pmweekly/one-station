@@ -31,6 +31,7 @@ const GameSchema = z.object({
   entryFile: z.string().optional(),
   status: z.enum(["DRAFT", "PUBLISHED", "UNPUBLISHED"]).default("DRAFT"),
   tags: z.array(z.string()).default([]),
+  screenshots: z.array(z.string()).default([]),
   categoryIds: z.array(z.number().int().positive()).default([]),
   collectionIds: z.array(z.number().int().positive()).default([]),
   metaTitle: z.string().max(200).optional(),
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     const parsed = parseBody(GameSchema, body);
     if (!parsed.success) return parsed.response;
-    const { categoryIds, collectionIds, tags, slug: inputSlug, ...data } = parsed.data;
+    const { categoryIds, collectionIds, tags, screenshots, slug: inputSlug, ...data } = parsed.data;
 
     const slug = inputSlug?.trim() || generateSlug(data.title);
 
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
 
     const [game] = await db
       .insert(games)
-      .values({ ...data, slug, tags: JSON.stringify(tags) })
+      .values({ ...data, slug, tags: JSON.stringify(tags), screenshots: JSON.stringify(screenshots) })
       .returning();
 
     // Insert category and collection associations

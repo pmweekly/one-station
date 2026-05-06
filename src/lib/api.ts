@@ -29,8 +29,14 @@ export function conflict(message: string) {
   return NextResponse.json({ error: message }, { status: 409 });
 }
 
-export function serverError(message = "Internal server error") {
-  return NextResponse.json({ error: message }, { status: 500 });
+export function serverError(message: unknown = "Internal server error") {
+  const errorMessage =
+    typeof message === "string"
+      ? message
+      : message instanceof Error
+      ? message.message
+      : "Internal server error";
+  return NextResponse.json({ error: errorMessage }, { status: 500 });
 }
 
 export function paginatedOk<T>(

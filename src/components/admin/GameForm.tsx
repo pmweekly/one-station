@@ -13,6 +13,7 @@ interface GameFormData {
   entryFile: string;
   status: "DRAFT" | "PUBLISHED" | "UNPUBLISHED";
   tags: string; // comma-separated input
+  screenshots: string; // newline-separated URLs
   metaTitle: string;
   metaDesc: string;
   categoryIds: number[];
@@ -28,6 +29,7 @@ const defaultForm: GameFormData = {
   entryFile: "index.html",
   status: "DRAFT",
   tags: "",
+  screenshots: "",
   metaTitle: "",
   metaDesc: "",
   categoryIds: [],
@@ -83,6 +85,11 @@ export default function GameFormPage({ gameId }: Props) {
             ? g.tags.join(", ")
             : typeof g.tags === "string"
             ? JSON.parse(g.tags || "[]").join(", ")
+            : "",
+          screenshots: Array.isArray(g.screenshots)
+            ? g.screenshots.join("\n")
+            : typeof g.screenshots === "string"
+            ? JSON.parse(g.screenshots || "[]").join("\n")
             : "",
           metaTitle: g.metaTitle ?? "",
           metaDesc: g.metaDesc ?? "",
@@ -167,6 +174,10 @@ export default function GameFormPage({ gameId }: Props) {
         entryFile: form.entryFile,
         status: form.status,
         tags: tagsArray,
+        screenshots: form.screenshots
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
         metaTitle: form.metaTitle,
         metaDesc: form.metaDesc,
         categoryIds: form.categoryIds,
@@ -343,6 +354,16 @@ export default function GameFormPage({ gameId }: Props) {
           value={form.tags}
           onChange={(e) => set("tags", e.target.value)}
           placeholder="action, puzzle"
+        />
+      </Field>
+
+      <Field label="Screenshots" hint="One URL per line">
+        <textarea
+          className="field-input min-h-[80px] resize-y font-mono text-xs"
+          value={form.screenshots}
+          onChange={(e) => set("screenshots", e.target.value)}
+          placeholder="https://example.com/shot1.png
+https://example.com/shot2.png"
         />
       </Field>
 

@@ -98,7 +98,7 @@ async function getHomeData() {
     if (homepageGame) return { type: "game" as const, ...homepageGame };
   }
 
-  const [popularGames, newGames, allCategories] = await Promise.all([
+  const [popularGames, newGames, allCategories, allCollections] = await Promise.all([
     db
       .select({
         id: games.id,
@@ -134,9 +134,15 @@ async function getHomeData() {
       .from(categories)
       .orderBy(categories.sortOrder)
       .limit(10),
+
+    db
+      .select()
+      .from(collections)
+      .orderBy(collections.sortOrder)
+      .limit(8),
   ]);
 
-  return { type: "home" as const, popularGames, newGames, allCategories };
+  return { type: "home" as const, popularGames, newGames, allCategories, allCollections };
 }
 
 export default async function HomePage() {
@@ -156,25 +162,91 @@ export default async function HomePage() {
     );
   }
 
-  const { popularGames, newGames, allCategories } = data;
+  const { popularGames, newGames, allCategories, allCollections } = data;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-12">
+    <div
+      className="max-w-6xl mx-auto px-4 py-8 space-y-12"
+      style={{ backgroundColor: "var(--frontend-page-bg)" }}
+    >
       {/* Hero slot */}
       <LayoutZone zoneKey="top_content" />
 
       {/* Categories */}
       {allCategories.length > 0 && (
         <section>
-          <h2 className="text-xs font-medium mono-label text-black/40 mb-4">Categories</h2>
+          <h2 className="section-header mb-4">Categories</h2>
           <div className="flex flex-wrap gap-2">
             {allCategories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/category/${cat.slug}`}
-                className="px-4 py-1.5 rounded-full border border-black/15 text-sm hover:bg-black hover:text-white hover:border-black transition-colors"
+                className="px-4 py-1.5 rounded-full text-sm font-medium transition-all"
+                style={{
+                  border: "1px solid var(--frontend-accent-border)",
+                  color: "var(--frontend-text-muted)",
+                  backgroundColor: "transparent",
+                }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLAnchorElement;
+                  el.style.backgroundColor = "var(--frontend-accent-subtle)";
+                  el.style.color = "#00ff88";
+                  el.style.borderColor = "#00ff88";
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLAnchorElement;
+                  el.style.backgroundColor = "transparent";
+                  el.style.color = "var(--frontend-text-muted)";
+                  el.style.borderColor = "var(--frontend-accent-border)";
+                }}
               >
                 {cat.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Collections */}
+      {allCollections.length > 0 && (
+        <section>
+          <h2 className="section-header mb-4">Collections</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {allCollections.map((col) => (
+              <Link
+                key={col.id}
+                href={`/collection/${col.slug}`}
+                className="game-card group"
+              >
+                {col.coverImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={col.coverImage}
+                    alt={col.name}
+                    className="w-full aspect-[4/3] object-cover"
+                  />
+                ) : (
+                  <div
+                    className="w-full aspect-[4/3]"
+                    style={{ backgroundColor: "var(--frontend-panel-bg-alt)" }}
+                  />
+                )}
+                <div className="px-2.5 py-2">
+                  <p
+                    className="text-sm font-semibold tracking-tight truncate"
+                    style={{ color: "var(--frontend-text-primary)" }}
+                  >
+                    {col.name}
+                  </p>
+                  {col.description && (
+                    <p
+                      className="mt-0.5 text-xs line-clamp-2"
+                      style={{ color: "var(--frontend-text-soft)" }}
+                    >
+                      {col.description}
+                    </p>
+                  )}
+                </div>
               </Link>
             ))}
           </div>
@@ -184,10 +256,17 @@ export default async function HomePage() {
       {/* Popular Games */}
       {popularGames.length > 0 && (
         <section>
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="text-lg font-semibold tracking-tight">Popular Games</h2>
-            <Link href="/search?sort=popular" className="text-sm underline underline-offset-4 hover:opacity-60">
-              See all
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="section-header">Popular Games</h2>
+            <Link
+              href="/search?sort=popular"
+              className="text-xs font-semibold px-3 py-1.5 rounded-full transition-all"
+              style={{
+                border: "1px solid var(--frontend-accent-border)",
+                color: "var(--frontend-accent-strong)",
+              }}
+            >
+              See all →
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -201,10 +280,17 @@ export default async function HomePage() {
       {/* New Games */}
       {newGames.length > 0 && (
         <section>
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="text-lg font-semibold tracking-tight">New Games</h2>
-            <Link href="/search?sort=recent" className="text-sm underline underline-offset-4 hover:opacity-60">
-              See all
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="section-header">New Games</h2>
+            <Link
+              href="/search?sort=recent"
+              className="text-xs font-semibold px-3 py-1.5 rounded-full transition-all"
+              style={{
+                border: "1px solid var(--frontend-accent-border)",
+                color: "var(--frontend-accent-strong)",
+              }}
+            >
+              See all →
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">

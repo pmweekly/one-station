@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   ChevronRight,
   ExternalLink,
+  BookOpen,
 } from "lucide-react";
 
 const NAV = [
@@ -21,6 +22,7 @@ const NAV = [
   { href: "/admin/categories", label: "Categories", icon: Tag },
   { href: "/admin/collections", label: "Collections", icon: Package },
   { href: "/admin/articles", label: "Articles", icon: FileText },
+  { href: "/admin/pages", label: "Static Pages", icon: BookOpen },
   { href: "/admin/comments", label: "Comments", icon: MessageSquare },
   { href: "/admin/feedback", label: "Feedback", icon: AlertTriangle },
   { href: "/admin/layout", label: "Layout Builder", icon: Layers },

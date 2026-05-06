@@ -58,6 +58,7 @@ const UpdateGameSchema = z.object({
   entryFile: z.string().optional(),
   status: z.enum(["DRAFT", "PUBLISHED", "UNPUBLISHED"]).optional(),
   tags: z.array(z.string()).optional(),
+  screenshots: z.array(z.string()).optional(),
   categoryIds: z.array(z.number().int().positive()).optional(),
   collectionIds: z.array(z.number().int().positive()).optional(),
   metaTitle: z.string().max(200).optional(),
@@ -76,7 +77,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const body = await request.json().catch(() => ({}));
     const parsed = parseBody(UpdateGameSchema, body);
     if (!parsed.success) return parsed.response;
-    const { categoryIds, collectionIds, tags, slug: inputSlug, ...data } = parsed.data;
+    const { categoryIds, collectionIds, tags, screenshots, slug: inputSlug, ...data } = parsed.data;
 
     // Check game exists
     const existing = await db.select({ id: games.id }).from(games).where(eq(games.id, id)).limit(1);
@@ -97,6 +98,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const updateData: Record<string, unknown> = { ...data };
     if (inputSlug) updateData.slug = inputSlug;
     if (tags !== undefined) updateData.tags = JSON.stringify(tags);
+    if (screenshots !== undefined) updateData.screenshots = JSON.stringify(screenshots);
     updateData.updatedAt = new Date();
 
     await db.update(games).set(updateData).where(eq(games.id, id));

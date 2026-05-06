@@ -68,21 +68,21 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <nav className="text-xs text-black/40 mb-6 flex gap-1.5">
-        <Link href="/" className="hover:text-black">Home</Link>
+      <nav className="text-xs mb-6 flex gap-1.5" style={{ color: "var(--frontend-text-soft)" }}>
+        <Link href="/" className="hover:underline underline-offset-2" style={{ color: "var(--frontend-text-muted)" }}>Home</Link>
         <span>/</span>
-        <span className="text-black/70">{category.name}</span>
+        <span style={{ color: "var(--frontend-text-primary)" }}>{category.name}</span>
       </nav>
 
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight">{category.name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--frontend-title)" }}>{category.name}</h1>
         {category.description && (
-          <p className="mt-2 text-sm text-black/50 max-w-xl">{category.description}</p>
+          <p className="mt-2 text-sm max-w-xl" style={{ color: "var(--frontend-text-muted)" }}>{category.description}</p>
         )}
       </div>
 
       {categoryGames.length === 0 ? (
-        <p className="text-sm text-black/40">No games in this category yet.</p>
+        <p className="text-sm" style={{ color: "var(--frontend-text-soft)" }}>No games in this category yet.</p>
       ) : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
