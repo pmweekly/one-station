@@ -31,7 +31,7 @@ export function RatingStats({ gameSlug, initialRating, initialRatingCount }: Pro
         body: JSON.stringify({ stars }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json() as { data: { rating: number; ratingCount: number } };
         setRating(json.data.rating);
         setRatingCount(json.data.ratingCount);
         setUserRating(stars);

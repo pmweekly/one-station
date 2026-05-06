@@ -43,8 +43,8 @@ export default function CommentsSection({ gameId }: Props) {
     try {
       const res = await fetch(`/api/comments?gameId=${gameId}&page=${p}&pageSize=${PAGE_SIZE}`);
       if (res.ok) {
-        const json = await res.json();
-        setComments(json.data ?? []);
+        const json = await res.json() as { data?: unknown[]; total?: number };
+        setComments((json.data ?? []) as Comment[]);
         setTotal(json.total ?? 0);
       }
     } finally {
@@ -74,7 +74,7 @@ export default function CommentsSection({ gameId }: Props) {
         setPage(1);
         fetchComments(1);
       } else {
-        const json = await res.json().catch(() => ({}));
+        const json = await res.json().catch(() => ({})) as { error?: string };
         setError(json.error ?? "Failed to post comment.");
       }
     } catch {
